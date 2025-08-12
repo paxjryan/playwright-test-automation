@@ -1,0 +1,63 @@
+﻿@page
+@model BuildJSONModel
+@{
+    ViewData["Title"] = "Home page";
+}
+
+<link rel="stylesheet" href="~/css/BuildJSON.css" asp-append-version="true" />
+
+<script src="~/Pages/BuildJSON.cshtml.js"></script>
+
+<div>
+    <h1 id="buildJSONTitle" class="display-4">Build a test JSON</h1>
+
+    <div id="testStepFormDiv">
+        <select id="testStepTypeSelect" title="testStepType">
+            <option value="ChooseStepType" class="default" selected>Choose step type...</option>
+            <option value="CheckElement">Check Element</option>
+            <option value="ClickElement">Click Element</option>
+            <option value="ClickElementConditional">Click Element Conditional</option>
+            <option value="ClickElementPopup">Click Element Popup</option>
+            <option value="DropdownChoose">Dropdown Choose</option>
+            <option value="FillElement">Fill Element</option>
+            <option value="GotoUrl">Go to URL</option>
+            <option value="KeyboardType">Keyboard Type</option>
+            <option value="WaitForTimeout">Wait for Timeout</option>
+            <option value="WaitForValue">Wait for Value</option>
+            <option value="Data">Add Data (${ ... })</option>
+        </select>
+
+        <div class="testStep" id="CheckElement"></div>
+        <div class="testStep" id="ClickElement"></div>
+        <div class="testStep" id="ClickElementConditional"></div>
+        <div class="testStep" id="ClickElementPopup"></div>
+        <div class="testStep" id="DropdownChoose"></div>
+        <div class="testStep" id="FillElement"></div>
+        <div class="testStep" id="GotoUrl"></div>
+        <div class="testStep" id="KeyboardType"></div>
+        <div class="testStep" id="WaitForTimeout"></div>
+        <div class="testStep" id="WaitForValue"></div>
+        <div class="testStep" id="Data">
+            <form method="post" id="dataForm">
+                <p class="dataElementAddLabel">${</p>
+                <input id="dataElementAddKey" type="text" />
+                <p class="dataElementAddLabel">} has value </p>
+                <input id="dataElementAddValue" type="text" />
+                <div><button id="addDataBtn" type="submit">Add Data Pair</button></div>
+            </form>
+        </div>
+    </div>
+
+    <div id="addedTestStepsDiv">
+        <div id="addedTestStepsBox">
+            <pre id="testJsonObjText" contenteditable="true"></pre>
+        </div>
+        <button id="applyEditsBtn">Apply Edits</button>
+    </div>
+
+    <div id="downloadDiv">
+        <button id="downloadBtn">Download Test JSON</button>
+    </div>
+
+    @* <button id="addTestStepBtn" action="submit">Add Test Step</button> *@
+</div>

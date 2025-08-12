@@ -1,0 +1,23 @@
+#myChart {
+    height: 60vh;
+}
+
+#testStatisticsForm {
+    float: left;
+    border: 2px solid black;
+    margin: 10px;
+}
+
+#testStatisticsForm * {
+    margin: 10px;
+}
+
+#testForm {
+    float: right;
+    border: 2px solid black;
+    margin: 10px;
+}
+
+#testForm * {
+    margin: 10px;
+}

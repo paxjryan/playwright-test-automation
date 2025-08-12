@@ -1,0 +1,20 @@
+{
+  "testCollectionName":  "My First Test Collection",
+  "browserName": "msedge",
+  "concurrentExecutions": 1,
+  "steps": [
+    {
+      "description": "Go to Google home page",
+      "action": "GotoUrl",
+      "url": "https://google.com/search?q=${searchQuery}"
+    }
+  ],
+  "data": [
+    {
+      "testName": "my first test",
+      "dataElements": {
+        "searchQuery": "playwright is cool"
+      }
+    }
+  ]
+}

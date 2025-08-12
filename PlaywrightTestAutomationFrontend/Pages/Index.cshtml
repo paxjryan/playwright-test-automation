@@ -1,0 +1,142 @@
+﻿@page
+@model ReportingModel
+@{
+    ViewData["Title"] = "Reporting";
+}
+
+<link rel="stylesheet" href="~/css/Reporting.css" asp-append-version="true" />
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+
+<h1 class="display-4">@ViewData["Title"]</h1>
+
+<div>
+    <canvas id="myChart"></canvas>
+</div>
+
+<div id="specifyTestsDiv">
+    <form id="testStatisticsForm">  @* method="post" *@
+    <label for="testStatisticsTestId">Test Id </label>
+        <input id="testStatisticsTestId" type="text" />
+
+        <label for="testStatisticsTestCollectionName">Test Collection </label>
+        <input id="testStatisticsTestCollectionName" type="text" />
+
+        <div>
+            <button id="refreshDataBtn" type="button">Refresh Data</button>
+        </div>
+    </form>
+
+    <form id="testForm">
+        <label for="testTestId">Test Id </label>
+        <input id="testTestId" type="text" />
+
+        <label for="testTestCollectionName">Test Collection </label>
+        <input id="testTestCollectionName" type="text" />
+
+        <div>
+            <button id="refreshDataBtn" type="button">Refresh Data</button>
+        </div>
+    </form>
+</div>
+
+<script type="module">
+
+    const ctx = document.getElementById('myChart');
+
+    $('#refreshDataBtn').on('click', async () => {
+        await refreshChart()
+    })
+
+    // only one input may enabled at a time
+    $('#testStatisticsTestId').on('change', () => {
+        $('#testStatisticsTestCollectionName').prop('disabled', ($('#testStatisticsTestId').val() !== "") )
+        $('#testStatisticsTestCollectionName').val('')
+    })
+    $('#testStatisticsTestCollectionName').on('change', () => {
+        $('#testStatisticsTestId').prop('disabled', ($('#testStatisticsTestCollectionName').val() !== "") )
+        $('#testStatisticsTestId').val('')
+    })
+
+    async function getStatistics(testIds, testCollectionName) {
+        // format testIds as string
+        let testIdsString = "('" + testIds.join("','") + "')"
+
+        let testIdsGiven = testIds[0] !== ''
+        let testCollectionNameGiven = testCollectionName !== null && testCollectionName !== ''
+
+        let paramsString = ''
+
+        if (testIdsGiven)
+            paramsString = '?testIds=' + testIdsString
+        else if (testCollectionNameGiven)
+            paramsString = '?testCollectionName=' + testCollectionName
+
+        console.log('paramsString: ' + paramsString)
+
+        const r = await fetch('/Statistics/GetStats' + paramsString)
+        const data = await r.json()
+        return data
+    }
+
+    let stats = await getStatistics([4,5])
+
+    async function refreshChart() {
+        console.log('refreshing data...')
+
+        let testIds = $('#testStatisticsTestId').val().replaceAll(' ', '').split(',');
+        console.log(testIds)
+        let testCollectionName = $('#testStatisticsTestCollectionName').val()
+
+        stats = await getStatistics(testIds, testCollectionName)
+        chart.data.labels = stats.StepNames
+        chart.data.datasets[0].data = stats.MaxStepTime
+        chart.data.datasets[1].data = stats.AvgStepTime
+        chart.data.datasets[2].data = stats.MinStepTime
+
+        chart.update();
+    }
+    
+    let chart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: stats.StepNames,
+            datasets: [
+                {
+                    label: 'Max time',
+                    data: stats.MaxStepTime,
+                    backgroundColor: 'rgba(48,92,222, 0.4)'
+                },
+                {
+                    label: 'Avg time',
+                    data: stats.AvgStepTime,
+                    backgroundColor: 'rgba(48,92,222, 0.5)'
+                },
+                {
+                    label: 'Min time',
+                    data: stats.MinStepTime,
+                    backgroundColor: 'rgba(48,92,222, 0.6)'
+                }
+            ]
+        },
+        options: {
+            scales: {
+                x: {
+                    stacked: true,
+                },
+                y: {
+                    stacked: false,
+                    beginAtZero: true,
+                    max: 30,
+                    ticks: {
+                        callback: function(value, index, ticks) {
+                        return value + 's'; // Appends 's' to the tick value
+                        }
+                    }
+                }
+            }
+        }
+    });
+    
+</script>
